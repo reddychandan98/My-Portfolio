@@ -108,7 +108,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="scroll-mt-20 border-t border-border-subtle/70 bg-surface-muted/40 py-20 sm:py-28"
+      className="scroll-mt-16 border-t border-border-subtle/70 bg-surface-muted/40 py-16 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Download, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { NAV_ITEMS, SITE_CONFIG } from "@/data/portfolio";
@@ -63,10 +63,33 @@ export function Navbar() {
     };
   }, []);
 
-  const handleNavClick = (id?: string) => {
-    if (id !== undefined) {
-      setActiveId(id);
+  const scrollToSection = (
+    event: MouseEvent<HTMLAnchorElement>,
+    id: string
+  ) => {
+    event.preventDefault();
+    setMobileOpen(false);
+    setActiveId(id);
+
+    if (!id || id === "top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.history.replaceState(null, "", "#top");
+      return;
     }
+
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    const headerHeight = 64;
+    const top = Math.max(
+      0,
+      target.getBoundingClientRect().top + window.scrollY - headerHeight
+    );
+    window.scrollTo({ top, behavior: "smooth" });
+    window.history.replaceState(null, "", `#${id}`);
+  };
+
+  const handleNavClick = () => {
     setMobileOpen(false);
   };
 
@@ -81,7 +104,7 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <a
           href="#top"
-          onClick={() => handleNavClick("")}
+          onClick={(event) => scrollToSection(event, "")}
           className="group inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 rounded-lg"
         >
           <span className="relative h-8 w-8 overflow-hidden rounded-full border border-emerald-500/40 bg-surface-muted transition-transform group-hover:scale-105">
@@ -106,7 +129,7 @@ export function Navbar() {
               <a
                 key={item.href}
                 href={item.href}
-                onClick={() => setActiveId(id)}
+                onClick={(event) => scrollToSection(event, id)}
                 className={`relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 ${
                   isActive
                     ? "text-emerald-600 dark:text-emerald-400"
@@ -150,46 +173,57 @@ export function Navbar() {
 
       <AnimatePresence>
         {mobileOpen ? (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden border-t border-border-subtle bg-surface/95 backdrop-blur-xl md:hidden"
-          >
-            <nav
-              aria-label="Mobile navigation"
-              className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4"
+          <>
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-x-0 top-16 bottom-0 z-30 bg-slate-950/35 backdrop-blur-[2px] md:hidden"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-0 top-full z-40 border-b border-t border-border-subtle bg-surface/95 shadow-2xl shadow-slate-950/20 backdrop-blur-xl md:hidden dark:shadow-black/50"
             >
-              {NAV_ITEMS.map((item) => {
-                const id = item.href.replace("#", "");
-                const isActive = activeId === id;
-                return (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => handleNavClick(id)}
-                    className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "text-muted hover:bg-surface-muted hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-              <a
-                href={SITE_CONFIG.resumePath}
-                download={SITE_CONFIG.resumeDownloadName}
-                onClick={() => handleNavClick()}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+              <nav
+                aria-label="Mobile navigation"
+                className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4"
               >
-                <Download className="h-4 w-4" />
-                Download Resume
-              </a>
-            </nav>
-          </motion.div>
+                {NAV_ITEMS.map((item) => {
+                  const id = item.href.replace("#", "");
+                  const isActive = activeId === id;
+                  return (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={(event) => scrollToSection(event, id)}
+                      className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                        isActive
+                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          : "text-muted hover:bg-surface-muted hover:text-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })}
+                <a
+                  href={SITE_CONFIG.resumePath}
+                  download={SITE_CONFIG.resumeDownloadName}
+                  onClick={handleNavClick}
+                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+                >
+                  <Download className="h-4 w-4" />
+                  Download Resume
+                </a>
+              </nav>
+            </motion.div>
+          </>
         ) : null}
       </AnimatePresence>
       <ScrollProgressBar />

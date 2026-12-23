@@ -6,7 +6,7 @@ import { SectionHeader } from "./SectionHeader";
 
 export function Experience() {
   return (
-    <section id="experience" className="scroll-mt-20 py-20 sm:py-28">
+    <section id="experience" className="scroll-mt-16 py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <Reveal>
           <SectionHeader
